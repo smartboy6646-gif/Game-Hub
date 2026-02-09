@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Link Manager</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            margin: 0;
+        }
+        .container {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+        h2 { text-align: center; color: #333; }
+        
+        .input-group {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #e9ecef;
+            border-radius: 10px;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        button.add-btn {
+            width: 100%;
+            padding: 10px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        #linkList {
+            margin-top: 20px;
+        }
+        .link-item {
+            display: block;
+            background: #007bff;
+            color: white;
+            text-decoration: none;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 8px;
+            text-align: center;
+            transition: 0.3s;
+        }
+        .link-item:hover { background: #0056b3; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Link Manager</h2>
+
+    <div class="input-group">
+        <input type="text" id="linkTitle" placeholder="Link ko naam (e.g. My TikTok)">
+        <input type="text" id="linkUrl" placeholder="URL halnuhos (https://...)">
+        <button class="add-btn" onclick="addLink()">+ Link Thapnuhos</button>
+    </div>
+
+    <div id="linkList"></div>
+</div>
+
+<script>
+    function addLink() {
+        const title = document.getElementById('linkTitle').value;
+        const url = document.getElementById('linkUrl').value;
+
+        if (title === '' || url === '') {
+            alert("Kripaya Title ra URL dubai bharnuhos!");
+            return;
+        }
+
+        // Naya Link Button banaune
+        const linkList = document.getElementById('linkList');
+        const newLink = document.createElement('a');
+        
+        newLink.href = url.startsWith('http') ? url : 'https://' + url;
+        newLink.className = 'link-item';
+        newLink.textContent = title;
+        newLink.target = "_blank";
+
+        // List ma thapne
+        linkList.appendChild(newLink);
+
+        // Input field khali garne
+        document.getElementById('linkTitle').value = '';
+        document.getElementById('linkUrl').value = '';
+    }
+</script>
+
+</body>
+</html>
