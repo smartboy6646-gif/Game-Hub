@@ -2,107 +2,300 @@
 <html lang="ne">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dynamic Link Manager</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <title>Fixed Link Manager</title>
     <style>
+        :root {
+            --bg-color: #f4f6f8;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --primary: #4a90e2;
+            --danger: #e74c3c;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --text-color: #e0e0e0;
+            --primary: #bb86fc;
+            --danger: #cf6679;
+        }
+
         body {
-            font-family: 'Arial', sans-serif;
-            background: #f4f7f6;
+            font-family: 'Segoe UI', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
             display: flex;
             justify-content: center;
-            padding: 20px;
-            margin: 0;
+            
+            /* 2. DOUBLE TAP ZOOM BANDA GARNE CSS */
+            touch-action: manipulation; 
+            -webkit-user-select: none; /* Text select garna namilne (optional) */
+            user-select: none;
         }
-        .container {
-            background: white;
-            padding: 25px;
-            border-radius: 15px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+
+        /* Input ra Select ma chai text select garna milne banaune */
+        input, select {
+            user-select: text; 
+            -webkit-user-select: text;
+        }
+
+        .app-container {
             width: 100%;
-            max-width: 400px;
+            max-width: 450px;
         }
-        h2 { text-align: center; color: #333; }
-        
-        .input-group {
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
             margin-bottom: 20px;
-            padding: 15px;
-            background: #e9ecef;
-            border-radius: 10px;
         }
-        input {
+
+        .toggle-btn {
+            background: none;
+            border: 1px solid var(--text-color);
+            color: var(--text-color);
+            padding: 5px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .input-box {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        input, select {
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            background: var(--bg-color);
+            color: var(--text-color);
+            font-size: 16px; /* Font 16px bhayo bhane iPhone le auto-zoom gardaina */
+            outline: none;
+        }
+
+        .add-btn {
+            background: var(--primary);
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .search-bar {
             width: 100%;
-            padding: 10px;
-            margin: 5px 0;
-            border: 1px solid #ddd;
-            border-radius: 5px;
+            padding: 12px;
+            margin: 20px 0;
+            border-radius: 25px;
+            border: 1px solid #ccc;
             box-sizing: border-box;
+            background: var(--card-bg);
+            color: var(--text-color);
+            font-size: 16px;
         }
-        button.add-btn {
-            width: 100%;
-            padding: 10px;
-            background: #28a745;
+
+        .link-list {
+            list-style: none;
+            padding: 0;
+            padding-bottom: 80px; /* Exit button ko lagi thau */
+        }
+
+        .link-item {
+            background: var(--card-bg);
+            margin-bottom: 12px;
+            padding: 15px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border-left: 5px solid var(--primary);
+        }
+
+        .link-content {
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+            margin-right: 10px;
+        }
+
+        .link-title {
+            font-weight: bold;
+            font-size: 16px;
+            text-decoration: none;
+            color: var(--text-color);
+            display: block;
+        }
+
+        .browser-tag {
+            font-size: 12px;
+            color: #888;
+            margin-top: 4px;
+        }
+
+        .delete-btn {
+            background: var(--danger);
             color: white;
             border: none;
-            border-radius: 5px;
+            padding: 8px 12px;
+            border-radius: 6px;
             cursor: pointer;
-            font-weight: bold;
+            font-size: 12px;
         }
-        #linkList {
-            margin-top: 20px;
-        }
-        .link-item {
-            display: block;
-            background: #007bff;
-            color: white;
-            text-decoration: none;
-            padding: 12px;
-            margin: 8px 0;
-            border-radius: 8px;
+
+        .exit-container {
+            position: fixed;
+            bottom: 20px;
+            left: 0; 
+            right: 0;
             text-align: center;
-            transition: 0.3s;
+            pointer-events: none; /* Container le click rokdaina */
         }
-        .link-item:hover { background: #0056b3; }
+
+        .exit-btn {
+            pointer-events: auto; /* Button le matra click lincha */
+            background: #333;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
     </style>
 </head>
 <body>
 
-<div class="container">
-    <h2>Link Manager</h2>
-
-    <div class="input-group">
-        <input type="text" id="linkTitle" placeholder="Link ko naam (e.g. My TikTok)">
-        <input type="text" id="linkUrl" placeholder="URL halnuhos (https://...)">
-        <button class="add-btn" onclick="addLink()">+ Link Thapnuhos</button>
+<div class="app-container">
+    
+    <div class="header">
+        <h2>🔗 My Manager</h2>
+        <button class="toggle-btn" onclick="toggleTheme()">🌙 Theme</button>
     </div>
 
-    <div id="linkList"></div>
+    <div class="input-box">
+        <input type="text" id="linkTitle" placeholder="Link Name">
+        <input type="text" id="linkUrl" placeholder="URL (e.g., youtube.com)">
+        
+        <select id="browserType">
+            <option value="🌐 Default">🌐 Default</option>
+            <option value="🔵 Chrome">🔵 Chrome</option>
+            <option value="🦊 Firefox">🦊 Firefox</option>
+            <option value="🦁 Brave">🦁 Brave</option>
+        </select>
+
+        <button class="add-btn" onclick="addLink()">Save Link</button>
+    </div>
+
+    <input type="text" class="search-bar" id="searchBox" placeholder="🔍 Search..." onkeyup="searchLinks()">
+
+    <ul class="link-list" id="linkContainer"></ul>
+
+</div>
+
+<div class="exit-container">
+    <button class="exit-btn" onclick="exitApp()">Exit App</button>
 </div>
 
 <script>
+    // --- 3. JAVASCRIPT BATA DOUBLE TAP ROKNE ---
+    document.addEventListener('dblclick', function(event) {
+        event.preventDefault(); // Double tap action cancel garne
+    }, { passive: false });
+
+    // App Logic
+    document.addEventListener("DOMContentLoaded", () => {
+        loadLinks();
+        loadTheme();
+    });
+
     function addLink() {
-        const title = document.getElementById('linkTitle').value;
-        const url = document.getElementById('linkUrl').value;
+        const title = document.getElementById("linkTitle").value;
+        const urlRaw = document.getElementById("linkUrl").value;
+        const browser = document.getElementById("browserType").value;
 
-        if (title === '' || url === '') {
-            alert("Kripaya Title ra URL dubai bharnuhos!");
-            return;
+        if (!title || !urlRaw) return alert("Fill all fields!");
+
+        const url = urlRaw.startsWith("http") ? urlRaw : "https://" + urlRaw;
+        const newLink = { id: Date.now(), title, url, browser };
+
+        let links = JSON.parse(localStorage.getItem("superLinks") || "[]");
+        links.push(newLink);
+        localStorage.setItem("superLinks", JSON.stringify(links));
+
+        document.getElementById("linkTitle").value = "";
+        document.getElementById("linkUrl").value = "";
+        loadLinks();
+    }
+
+    function loadLinks(filterText = "") {
+        const links = JSON.parse(localStorage.getItem("superLinks") || "[]");
+        const container = document.getElementById("linkContainer");
+        container.innerHTML = "";
+
+        const filteredLinks = links.filter(link => 
+            link.title.toLowerCase().includes(filterText.toLowerCase())
+        );
+
+        filteredLinks.forEach(link => {
+            const li = document.createElement("li");
+            li.className = "link-item";
+            li.innerHTML = `
+                <div class="link-content">
+                    <a href="${link.url}" target="_blank" class="link-title">${link.title}</a>
+                    <div class="browser-tag">${link.browser}</div>
+                </div>
+                <button class="delete-btn" onclick="deleteLink(${link.id})">Delete</button>
+            `;
+            container.appendChild(li);
+        });
+    }
+
+    function deleteLink(id) {
+        if(confirm("Delete this link?")) {
+            let links = JSON.parse(localStorage.getItem("superLinks") || "[]");
+            links = links.filter(link => link.id !== id);
+            localStorage.setItem("superLinks", JSON.stringify(links));
+            loadLinks();
         }
+    }
 
-        // Naya Link Button banaune
-        const linkList = document.getElementById('linkList');
-        const newLink = document.createElement('a');
-        
-        newLink.href = url.startsWith('http') ? url : 'https://' + url;
-        newLink.className = 'link-item';
-        newLink.textContent = title;
-        newLink.target = "_blank";
+    function searchLinks() {
+        loadLinks(document.getElementById("searchBox").value);
+    }
 
-        // List ma thapne
-        linkList.appendChild(newLink);
+    function toggleTheme() {
+        const body = document.body;
+        const newTheme = body.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        body.setAttribute("data-theme", newTheme);
+        localStorage.setItem("theme", newTheme);
+    }
 
-        // Input field khali garne
-        document.getElementById('linkTitle').value = '';
-        document.getElementById('linkUrl').value = '';
+    function loadTheme() {
+        const savedTheme = localStorage.getItem("theme");
+        if (savedTheme) document.body.setAttribute("data-theme", savedTheme);
+    }
+
+    function exitApp() {
+        if(confirm("Close App?")) {
+            window.close();
+            document.body.innerHTML = "<h1 style='text-align:center;margin-top:50%;color:#555'>Closed</h1>";
+        }
     }
 </script>
 
